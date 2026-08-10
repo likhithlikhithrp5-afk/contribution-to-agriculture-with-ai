@@ -1,0 +1,33 @@
+# Virtual Environment
+.venv/
+env/
+ENV/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Data & Models (Large local files)
+data/raw/*
+data/processed/*
+data/faiss_index/*
+models/*.pkl
+models/*.pth
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/faiss_index/.gitkeep
+!models/.gitkeep
+
+# SQLite Database
+*.db
+*.sqlite3
+
+# Environment Variables
+.env
+
+# IDE Settings
+.vscode/
+.idea/
