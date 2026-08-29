@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgriMind AI - Crop Yield Prediction</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f7f2;
+            color: #222;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+            color: #2e7d32;
+        }
+
+        .header p {
+            color: #555;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2e7d32;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #2e7d32;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #256628;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            background: #e8f5e9;
+        }
+
+        #result h2 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        #prediction {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+
+        #error {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 7px;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                  }
+        }
+
+        #history table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        #history th,
+        #history td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        #history th {
+            font-weight: bold;
+        }
+
+        #history tr:hover {
+            background-color: #f5f5f5;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>🌱 AgriMind AI</h1>
+            <p>AI-Powered Crop Yield Prediction</p>
+</div>
+
+<div class="card" id="loginCard">
+    <h2>Login to AgriMind AI</h2>
+
+    <div class="form-group">
+        <label for="loginEmail">Email</label>
+        <input
+            type="email"
+            id="loginEmail"
+            value="test@agrimind.com"
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input
+            type="password"
+            id="loginPassword"
+            value="Test@12345"
+        >
+    </div>
+
+    <button type="button" onclick="loginUser()">
+        Login
+    </button>
+
+    <div id="loginMessage"></div>
+
+</div>
+
+<div class="card" id="predictionCard" style="display: none;">
+    <form id="predictionForm">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="rainfall">Rainfall (mm)</label>
+                        <input
+                            type="number"
+                            id="rainfall"
+                            value="700"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temperature">Temperature (°C)</label>
+                        <input
+                            type="number"
+                            id="temperature"
+                            value="27"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="humidity">Humidity (%)</label>
+                        <input
+                            type="number"
+                            id="humidity"
+                            value="70"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nitrogen">Nitrogen</label>
+                        <input
+                            type="number"
+                            id="nitrogen"
+                            value="80"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phosphorus">Phosphorus</label>
+                        <input
+                            type="number"
+                            id="phosphorus"
+                            value="40"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="potassium">Potassium</label>
+                        <input
+                            type="number"
+                            id="potassium"
+                            value="60"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ph">pH Level</label>
+                        <input
+                            type="number"
+                            id="ph"
+                            value="6.5"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fertilizer">Fertilizer (kg)</label>
+                        <input
+                            type="number"
+                            id="fertilizer"
+                            value="150"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="previousYield">Previous Yield</label>
+                        <input
+                            type="number"
+                            id="previousYield"
+                            value="4"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <button type="submit">
+                    Predict Yield
+                </button>
+
+            </form>
+
+            <div id="result">
+                <h2>Predicted Crop Yield</h2>
+
+                <div id="prediction">
+                    -
+                </div>
+
+                <p>tons per hectare</p>
+            </div>
+
+            <div id="error"></div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const form = document.getElementById("predictionForm");
+
+        const result = document.getElementById("result");
+
+        const prediction = document.getElementById("prediction");
+
+        const errorBox = document.getElementById("error");
+
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            result.style.display = "none";
+            errorBox.style.display = "none";
+
+
+            const data = {
+
+                rainfall_mm:
+                    Number(document.getElementById("rainfall").value),
+
+                temperature_c:
+                    Number(document.getElementById("temperature").value),
+
+                humidity:
+                    Number(document.getElementById("humidity").value),
+
+                nitrogen:
+                    Number(document.getElementById("nitrogen").value),
+
+                phosphorus:
+                    Number(document.getElementById("phosphorus").value),
+
+                potassium:
+                    Number(document.getElementById("potassium").value),
+
+                ph_level:
+                    Number(document.getElementById("ph").value),
+
+                fertilizer_kg:
+                    Number(document.getElementById("fertilizer").value),
+
+                previous_yield:
+                    Number(document.getElementById("previousYield").value)
+
+            };
+
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:8000/predict",
+                    {
+                        method: "POST",
+
+headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + localStorage.getItem("access_token")
+},
+
+                        body: JSON.stringify(data)
+                    }
+                );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Prediction request failed."
+                    );
+
+                }
+
+
+                const resultData = await response.json();
+
+
+                prediction.textContent =
+                    resultData.predicted_yield_tons_per_hectare;
+
+
+                result.style.display = "block";
+
+            }
+
+            catch (error) {
+
+                errorBox.textContent =
+                    "Unable to connect to AgriMind AI API. " +
+                    "Make sure the FastAPI server is running.";
+
+                errorBox.style.display = "block";
+
+                                console.error(error);
+            }
+        });
+
+        async function loginUser() {
+
+   
+
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    const loginMessage = document.getElementById("loginMessage");
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/auth/login",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Login failed");
+        }
+
+        localStorage.setItem(
+            "access_token",
+            data.access_token
+        );
+
+        loginMessage.textContent = "Login successful!";
+        loginMessage.style.color = "green";
+       loginMessage.textContent = "Login successful!";
+loginMessage.style.color = "green";
+
+document.getElementById("loginCard").style.display = "none";
+document.getElementById("predictionCard").style.display = "block";
+document.getElementById("historySection").style.display = "block";
+document.getElementById("logoutButton").style.display = "block";
+    } catch (error) {
+
+        loginMessage.textContent = error.message;
+        loginMessage.style.color = "red";
+
+        console.error(error);
+    }
+}
+function logoutUser() {
+    localStorage.removeItem("access_token");
+
+    document.getElementById("loginCard").style.display = "block";
+    document.getElementById("predictionCard").style.display = "none";
+    document.getElementById("historySection").style.display = "none";
+    document.getElementById("logoutButton").style.display = "none";
+
+    document.getElementById("loginMessage").textContent = "";
+}
+    </script>
+   
+
+    <!-- Prediction History -->
+<section id="historySection" style="display: none;">
+    <h2>Prediction History</h2>
+   <button id="logoutButton" onclick="logoutUser()" style="display: none;">
+    Logout
+</button>
+
+    <button onclick="loadHistory()">
+        View Prediction History
+    </button>
+
+    <button onclick="clearHistory()">
+        Clear History
+    </button>s
+
+    <div id="history"></div>
+</section>
+
+    <script>
+        async function loadHistory() {
+
+    const history = document.getElementById("history");
+
+    history.innerHTML = "";
+
+    try {
+               const response = await fetch(
+    "http://127.0.0.1:8000/predictions",
+    {
+        headers: {
+            "Authorization": "Bearer " + localStorage.getItem("access_token")
+        }
+    }
+);
+
+                if (!response.ok) {
+                    throw new Error("Unable to load prediction history");
+                }
+
+                const predictions = await response.json();
+
+              history.innerHTML = "";
+
+const table = document.createElement("table");
+table.innerHTML = `
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Rainfall</th>
+            <th>Temperature</th>
+            <th>Fertilizer</th>
+            <th>Previous Yield</th>
+            <th>Predicted Yield</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        ${predictions.map(function(prediction) {
+            return `
+                <tr>
+                    <td>${prediction.id}</td>
+                    <td>${prediction.rainfall_mm} mm</td>
+                    <td>${prediction.temperature_c} °C</td>
+                    <td>${prediction.fertilizer_kg} kg</td>
+                    <td>${prediction.previous_yield}</td>
+                    <td>${prediction.predicted_yield} tons/hectare</td>
+                    <td>${prediction.created_at}</td>
+                </tr>
+            `;
+        }).join("")}
+    </tbody>
+`;
+
+history.appendChild(table);
+
+            } catch (error) {
+
+                history.innerHTML =
+                    "<p>Unable to load prediction history.</p>";
+
+                console.error(error);
+            }
+        }
+    async function clearHistory() {
+    const response = await fetch(
+        "http://127.0.0.1:8000/predictions",
+        {
+           method: "DELETE",
+headers: {
+    "Authorization": "Bearer " + localStorage.getItem("access_token")
+}
+        }
+    );
+
+    if (response.ok) {
+        alert("Prediction history cleared successfully");
+        document.getElementById("history").innerHTML = "";
+    }
+}
+</script>
+
+</body>
+</html>
+```
